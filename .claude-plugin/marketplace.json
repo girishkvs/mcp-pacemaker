@@ -1,0 +1,18 @@
+{
+  "name": "mcp-pacemaker",
+  "owner": {
+    "name": "Girish Konda"
+  },
+  "metadata": {
+    "description": "MCP Pacemaker for Claude Code and GitHub Copilot CLI: an agent skill that checks, diagnoses and operates the local MCP bridge."
+  },
+  "plugins": [
+    {
+      "name": "mcp-pacemaker",
+      "source": "./",
+      "description": "Agent skill: check, diagnose and operate the MCP Pacemaker bridge that keeps MCP servers running outside the editor or CLI.",
+      "category": "development",
+      "tags": ["mcp", "bridge", "developer-tools"]
+    }
+  ]
+}

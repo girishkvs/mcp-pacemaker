@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- An agent plugin for Claude Code and GitHub Copilot CLI. It bundles one skill,
+  `skills/mcp-pacemaker/SKILL.md`, that tells the agent which commands only read state
+  (`status`, `doctor`, `logs`, `plan`, `emit`), how to look into failing MCP tools, and to ask
+  before any command that changes host configuration, auto-start, upgrades or process sharing.
+  The manifests are `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and
+  `.github/plugin/plugin.json`. The plugin adds no MCP server and nothing to the npm package.
+
 ### Fixed
 
 - On Windows, the bridge, CLI commands and upgrades could fail at random with "requires a
