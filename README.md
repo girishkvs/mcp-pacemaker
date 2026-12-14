@@ -259,6 +259,7 @@ See [SECURITY.md](SECURITY.md) for the threat model and how to report a vulnerab
 - [Shared sessions](docs/shared-sessions.md) — the full shared-mode contract
 - [Account upgrades](docs/account-upgrades.md) — explicit original-account upgrades on Windows
 - [Roadmap](docs/roadmap.md) — planned work, including socket handoff
+- [Restart and status](docs/restart-and-status.md) — planned design for restarting a bridge that is down
 
 ## Project
 

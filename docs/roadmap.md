@@ -162,6 +162,11 @@ within that directory.
 | **B10** | `mcp-pacemaker logs` | 1.3.0 implementation: durable log reader, follow, filters and rotation handling. |
 | **B11** | Reap orphans from a previous instance | On Windows, force-killing the bridge (Task Manager, `Stop-Process -Force`, a hard reboot) terminates it without running its `SIGTERM` shutdown, so **children it spawned can survive indefinitely** — real servers have no self-destruct, and they hold their ports and credentials. Measured directly with a heartbeat file: after `taskkill /F` on the bridge, a directly-spawned server kept running (the `cmd.exe`-wrapped one did not). The test suite hit the same thing and leaked 24 processes per run until teardown was changed to kill the tree. A Job Object with `KILL_ON_JOB_CLOSE` is the proper fix but needs native code; the pure-Node alternative is to record child pids alongside `sessions.json` and, on startup, kill any that survived — guarded by a command-line match, since Windows reuses pids. |
 | **B14** | Zero-downtime restart (socket handoff) | See below. The one remaining reason a bridge restart is visible to a user. |
+| **B22** | Upgrading a busy Windows bridge | On Windows, an upgrade from 2.1.0–2.1.2 fails when the old bridge takes more than 10 seconds to end its server processes (11 sessions plus 8 warm processes were enough on the maintainer's machine), and the bridge then stays unavailable until `upgrade --recover`. See [B22–B24](#b22b24--upgrading-a-busy-bridge). |
+| **B23** | Upgrading after a pooling change | After any pooling change, applied or cancelled, every upgrade and `--plan` refuses with "Unresolved configuration transaction blocks upgrade". See [B22–B24](#b22b24--upgrading-a-busy-bridge). |
+| **B24** | Clearer responses during an upgrade | During an upgrade, the dashboard and every MCP endpoint get a bare 503 text line, so opening or reloading the dashboard shows only "Managed upgrade in progress; retry after the restart." and the page does not reload itself when the bridge is back. See [B22–B24](#b22b24--upgrading-a-busy-bridge). |
+| **B25** | Signed record per tool call | Opt-in: emit one signed record for each `tools/call` that passes through the bridge (host, server, tool, request and response digests, timing, outcome), so a third party can verify which tool calls an agent made across hosts. Today the bridge logs session events and errors, not each call. Adds a signing key to a 24/7 daemon — needs a threat-model review first. |
+| **B26** | Status and restart when the bridge is down | On Windows, if the launcher, supervisor and bridge all end, for example after `taskkill /f /t /im node.exe`, nothing starts them again until the next logon or unlock, and users have no easy way to see why the bridge is down or to restart it. Design: [restart and status](restart-and-status.md). See [B26](#b26--status-and-restart-when-the-bridge-is-down). |
 
 ### B14 — zero-downtime restart via socket handoff
 
@@ -206,6 +211,162 @@ the switch at all.
 
 **Validation.** Restart under live load and assert zero connection refusals, zero client reloads
 needed, and every pre-restart session id still served afterwards.
+
+### B22–B24 — upgrading a busy bridge
+
+**Known limitation when upgrading from 2.1.0–2.1.2.** An upgrade makes the bridge turn new
+requests away, then asks the running version's supervisor to stop it, and the supervisor waits
+10 seconds for it to exit. On Windows the bridge ends each of its server processes with its own
+`taskkill /T /F` and waits for each one: one per session of a local (stdio) server that is not
+shared, one per warm-pool process and one per shared server. Idle sessions count too: a session
+keeps its process until its client ends it, the idle reaper frees it or its server is recycled.
+Waiting does not reduce warm processes.
+
+On the maintainer's machine, a stop with 2 sessions and 8 warm processes finished in time, one
+with 11 sessions and 8 warm processes took 31 s, and one with about 200 sessions took 3 to 5
+minutes. When the stop takes longer than 10 seconds:
+
+- The upgrade fails with "Supervisor did not verify shutdown and its autostart hold", and
+  nothing is replaced.
+- Clients get 503 until the stop starts. While the old bridge ends its server processes it
+  answers nothing, and after it exits nothing listens on the port.
+- The supervisor does not start it again, so service comes back only after `upgrade --recover`.
+
+`mcp-pacemaker stop` uses the same stop and can fail the same way; if it does, wait a minute
+and run it again. Linux and macOS signal each process without waiting, so they are not expected
+to hit this. The stop runs in the version being upgraded *from*, so a fix helps only upgrades
+that start from a release that has it.
+
+**Upgrading from 2.1.0.** A 2.1.0 bridge also refuses to upgrade while any session is open
+("Active work or unresolved config transaction blocks upgrade") and then answers 503 until
+recovery. Run `mcp-pacemaker upgrade --recover --instance <directory> --yes` right away, before
+you close any client: closing one can drop its stream, and after a dropped stream, recovery
+fails too. A dropped stream also makes a 2.1.0 bridge refuse `--plan` and the upgrade with
+"Unresolved configuration transaction blocks upgrade" until it restarts. From 2.1.0, follow
+[the 2.1.0 steps](upgrades.md#what-an-upgrade-keeps-and-what-it-ends): close your clients,
+restart Pacemaker and upgrade before reconnecting them; then only warm processes count.
+
+**How to upgrade from 2.1.0–2.1.2 safely.**
+
+1. Close the editors and agent CLIs that use the bridge. Leave any you keep open idle until the
+   upgrade is done; from 2.1.0, close all of them.
+2. Run `mcp-pacemaker top` and wait until the `SESS` column adds up to 2 or fewer. From 2.1.0,
+   instead run `mcp-pacemaker stop`, then `mcp-pacemaker start`, and check that `SESS` stays 0.
+   To end the sessions of a host that quit without ending them, select the server in `top` and
+   press `r` to recycle it, or wait for the idle reaper (`MCP_IDLE_TIMEOUT_MS`, 30 minutes by
+   default). The `bridge UP` line of `mcp-pacemaker status` counts only SSE sessions, so it
+   reads low.
+3. Add up the first numbers in the `WARM` column: those are warm processes, and they count
+   too. Up to 8 was fine with 2 sessions. With more, set a lower `minWarm` on those servers in
+   `servers.json` by hand (add it if a server has none) and put it back once the upgrade, or
+   its recovery, has finished. A hand edit leaves no B23 record; a change from the dashboard or
+   `prewarm` does.
+4. Run `mcp-pacemaker upgrade --to <exact-version> --plan`. If it says "Backend readiness timed
+   out.", wait and run it again. If it refuses with "Unresolved configuration transaction
+   blocks upgrade", see the B23 workaround below. Then run
+   `mcp-pacemaker upgrade --to <exact-version>`. It first downloads and checks the new version,
+   which took 1 to 2 minutes on the maintainer's machine, and only then stops the bridge; keep
+   `SESS` at 2 or fewer (0 from 2.1.0) until the upgrade finishes.
+5. Reopen the hosts. A host left open may need an MCP reload: some clients, including Copilot
+   CLI, do not reconnect after a bridge restart.
+
+If the upgrade still fails with "Supervisor did not verify shutdown and its autostart hold",
+run `mcp-pacemaker upgrade --recover --instance <directory> --yes` with the `Directory:` path
+that the plan and the upgrade print. Until recovery succeeds, do not edit `servers.json`, end
+Pacemaker or any of its server processes, sign out or restart Windows: recovery needs
+`servers.json` unchanged and the old supervisor to confirm the stop, and autostart stays held
+while the upgrade is unfinished. Recovery starts the previous version again once the old bridge
+has exited. If it fails with the same error, the bridge is still ending its processes: wait a
+minute and run it again. Once it prints `"status": "rolled-back"`, start again from step 1. On
+2026-11-06, ending the bridge's server processes by hand made the supervisor refuse every later
+stop, and service came back only after a manual repair.
+
+**B23 workaround.** An upgrade or `--plan` that refuses with "Unresolved configuration
+transaction blocks upgrade" is hitting B23 when both of these hold:
+
+- Every entry in `prewarm.batches` at `http://127.0.0.1:<port>/api/status` has a `status` of
+  `applied` or `cancelled`, or there are none.
+- `servers.json.pooling-transaction` holds one `state-*.json` file (and maybe an `owner`
+  folder), and that file shows `"phase":"idle"`.
+
+The pooling store keeps the Undo record of the last pooling change in that folder, and upgrades
+treat the folder as an unfinished transaction. Move the folder, and `servers.previous.json` if
+there is one (both next to `servers.json`), to another folder; do not delete them. Then run the
+plan again. Leave them there and do not change pooling until the upgrade, or its recovery, has
+finished; you do not need to put them back. `servers.json` is not changed; only Undo of the
+last pooling change is lost. In any other state, do not move the files: a pooling change may
+still be in progress.
+
+**Planned fix.**
+
+- **B22:**
+  - End all of the bridge's server processes at once instead of one `taskkill` at a time, and
+    log each shutdown step. The stop with about 200 sessions ended no process in its first 3
+    minutes, and 2.1.1 logs nothing that shows why.
+  - Let the supervisor keep waiting while the stop makes progress, up to an overall limit,
+    instead of a fixed 10 seconds.
+  - If the stop still cannot be verified, wait for the old bridge to exit and start the
+    previous version again instead of leaving the service down.
+  - Give recovery a way forward after processes were ended by hand, or after a sign-out or
+    restart.
+  - Make `upgrade --plan` show the open sessions and warm processes and warn when the stop is
+    likely to fail, and make the `bridge UP` line of `status` count every session.
+- **B23:** treat an idle pooling store that holds only an Undo record as settled, so it no
+  longer blocks upgrades, resume or rollback.
+- **B24:** during an upgrade, serve the dashboard a page that says an upgrade is running and
+  reloads itself when the bridge is back. Answer API requests with a JSON error and MCP
+  requests with a JSON-RPC error, and keep the `Retry-After` header the 503 already sends.
+
+Ship B22–B24 in the next release. Upgrades from 2.1.0–2.1.2 still run the old stop, so the
+steps above belong in that release's notes. B14 would hide the restart from clients, but the
+old bridge would still have to end its server processes, so it does not replace B22.
+
+### B26 — status and restart when the bridge is down
+
+**What happened.** On 2026-11-26 the maintainer ran `taskkill /f /t /im node.exe`. The
+launcher, the supervisor and the bridge are all node processes, so all three ended at about
+16:38, and the bridge stayed down until 17:57. Nothing started it again:
+
+- The supervisor restarts a bridge that exits, but it had ended too.
+- The `McpPacemaker-<port>` scheduled task runs only at logon and on unlock. Its action,
+  `wscript.exe launcher.vbs`, starts node hidden and exits at once, so Task Scheduler never sees
+  node end, and its restart-on-failure setting (3 tries, 1 minute apart) never applies.
+- At 17:55 the task was run by hand. The launcher then took 2 min 21 s before it started the
+  supervisor, because it first reads and hashes all 4,875 package files. It used at most 3.3 s
+  of CPU in that time, and the same check takes 3 to 5 s when the files are cached, so most of
+  the time went to reading the files.
+
+**What users can do today.**
+
+- The dashboard is served by the bridge, so it is down too, and MCP clients only see failed
+  connections.
+- `mcp-pacemaker status` prints `bridge DOWN on :<port>  (start with "mcp-pacemaker start")`,
+  with no time and no reason.
+- `mcp-pacemaker start` prints nothing until the bridge answers, and all package files are read
+  and hashed three times before the bridge starts. The maintainer's machine, installed as 1.3
+  and upgraded, has no `mcp-pacemaker` command on the PATH at all.
+- Running the task by hand (`schtasks /run /tn McpPacemaker-<port>`) started it again; locking
+  and unlocking the session runs the same task. The docs do not name the task or say to run it,
+  and neither way shows any progress.
+
+**Design.** The full design, with mock-ups, is in [restart and status](restart-and-status.md).
+In short:
+
+- A small native keeper, not a node process, becomes the task's action. It waits on the
+  supervisor and starts the bridge again within seconds when it ends without a stop, and it
+  leaves a stop or an unfinished upgrade alone. The task's trigger repeats every 5 minutes, so
+  the keeper comes back if it is ended too.
+- One launcher per instance, and it checks only the files a start uses: 19 modules, three native
+  helpers and the dashboard's files, instead of all 4,875.
+- Anyone can see and restart it: one notification per incident, an mcp-pacemaker entry in the
+  Start menu, and a `status` that says what is wrong and the command that fixes it, with
+  `mcp-pacemaker restart` beside it.
+- The fixed version moves existing installs over the first time it starts, because upgrades
+  never touch the task or the launcher.
+- On macOS and Linux, a supervisor that a signal ends without a Pacemaker stop is restarted.
+
+B14 would not help here: a killed bridge has no socket to hand over, so clients that do not
+reconnect still need an MCP reload.
 
 ## Shipped
 | # | Item | Where |

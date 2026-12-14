@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="932" height="902" viewBox="0 0 932 902" font-family="Segoe UI, Segoe UI Variable Text, system-ui, -apple-system, Helvetica, Arial, sans-serif">
+<defs>
+<filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+<feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000" flood-opacity="0.14"/>
+</filter>
+</defs>
+<rect width="932" height="902" fill="#eef1f5"/>
+<text x="24" y="36" font-size="18" font-weight="600" fill="#1b1b1b">mcp-pacemaker window (mock-up)</text>
+<text x="24" y="58" font-size="12.5" fill="#5f5f5f">Opened from the Start menu entry. Six states shown; the final look may differ.</text>
+<g transform="translate(24 80)">
+<rect width="430" height="250" rx="8" fill="#ffffff" filter="url(#shadow)"/>
+<path d="M0 8a8 8 0 0 1 8-8h414a8 8 0 0 1 8 8v28h-430z" fill="#f3f3f3"/>
+<text x="22" y="18" font-size="15" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji, sans-serif">&#x1FAC0;</text>
+<text x="38" y="23" font-size="12" fill="#1b1b1b">mcp-pacemaker</text>
+<path d="M404 14L412 22M412 14L404 22" stroke="#5f5f5f" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="27" cy="64" r="6" fill="#0f7b0f"/>
+<text x="42" y="69.5" font-size="16" font-weight="600" fill="#1b1b1b">Running</text>
+<text x="20" y="98" font-size="13" fill="#3d3d3d">Since 17:57 · 15 servers · 248 sessions</text>
+<text x="20" y="119" font-size="13" fill="#3d3d3d">Port 8792</text>
+<rect x="20" y="198" width="129" height="32" rx="4" fill="#005fb8" stroke="#005fb8"/>
+<text x="84.5" y="219" text-anchor="middle" font-size="13" fill="#ffffff">Open dashboard</text>
+<rect x="157" y="198" width="80" height="32" rx="4" fill="#fbfbfb" stroke="#cbcbcb"/>
+<text x="197" y="219" text-anchor="middle" font-size="13" fill="#1b1b1b">Restart</text>
+<rect x="245" y="198" width="87" height="32" rx="4" fill="#fbfbfb" stroke="#cbcbcb"/>
+<text x="288.5" y="219" text-anchor="middle" font-size="13" fill="#1b1b1b">Open log</text>
+<rect x="0.5" y="0.5" width="429" height="249" rx="8" fill="none" stroke="#d0d0d0"/>
+</g>
+<g transform="translate(478 80)">
+<rect width="430" height="250" rx="8" fill="#ffffff" filter="url(#shadow)"/>
+<path d="M0 8a8 8 0 0 1 8-8h414a8 8 0 0 1 8 8v28h-430z" fill="#f3f3f3"/>
+<text x="22" y="18" font-size="15" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji, sans-serif">&#x1FAC0;</text>
+<text x="38" y="23" font-size="12" fill="#1b1b1b">mcp-pacemaker</text>
+<path d="M404 14L412 22M412 14L404 22" stroke="#5f5f5f" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="27" cy="64" r="6" fill="#005fb8"/>
+<text x="42" y="69.5" font-size="16" font-weight="600" fill="#1b1b1b">Starting</text>
+<path d="M21 93l3.5 3.5l7-7" fill="none" stroke="#0f7b0f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="44" y="98" font-size="13" fill="#3d3d3d">Checked the package (0.2 s)</text>
+<path d="M21 116l3.5 3.5l7-7" fill="none" stroke="#0f7b0f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="44" y="121" font-size="13" fill="#3d3d3d">Started the supervisor</text>
+<path d="M28 140a6 6 0 1 1-6-6" fill="none" stroke="#005fb8" stroke-width="1.8" stroke-linecap="round"/>
+<text x="44" y="144" font-size="13" fill="#1b1b1b">Waiting for the bridge to answer</text>
+<rect x="20" y="198" width="87" height="32" rx="4" fill="#fbfbfb" stroke="#cbcbcb"/>
+<text x="63.5" y="219" text-anchor="middle" font-size="13" fill="#1b1b1b">Open log</text>
+<rect x="0.5" y="0.5" width="429" height="249" rx="8" fill="none" stroke="#d0d0d0"/>
+</g>
+<g transform="translate(24 354)">
+<rect width="430" height="250" rx="8" fill="#ffffff" filter="url(#shadow)"/>
+<path d="M0 8a8 8 0 0 1 8-8h414a8 8 0 0 1 8 8v28h-430z" fill="#f3f3f3"/>
+<text x="22" y="18" font-size="15" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji, sans-serif">&#x1FAC0;</text>
+<text x="38" y="23" font-size="12" fill="#1b1b1b">mcp-pacemaker</text>
+<path d="M404 14L412 22M412 14L404 22" stroke="#5f5f5f" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="27" cy="64" r="6" fill="#9d5d00"/>
+<text x="42" y="69.5" font-size="16" font-weight="600" fill="#1b1b1b">Not running — starting it again</text>
+<text x="20" y="98" font-size="13" fill="#3d3d3d">It ended without a stop at 16:38.</text>
+<text x="20" y="119" font-size="13" fill="#3d3d3d">Try 2 of 5 failed. The next try is in 5 seconds.</text>
+<rect x="20" y="198" width="94" height="32" rx="4" fill="#005fb8" stroke="#005fb8"/>
+<text x="67" y="219" text-anchor="middle" font-size="13" fill="#ffffff">Start now</text>
+<rect x="122" y="198" width="87" height="32" rx="4" fill="#fbfbfb" stroke="#cbcbcb"/>
+<text x="165.5" y="219" text-anchor="middle" font-size="13" fill="#1b1b1b">Open log</text>
+<rect x="0.5" y="0.5" width="429" height="249" rx="8" fill="none" stroke="#d0d0d0"/>
+</g>
+<g transform="translate(478 354)">
+<rect width="430" height="250" rx="8" fill="#ffffff" filter="url(#shadow)"/>
+<path d="M0 8a8 8 0 0 1 8-8h414a8 8 0 0 1 8 8v28h-430z" fill="#f3f3f3"/>
+<text x="22" y="18" font-size="15" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji, sans-serif">&#x1FAC0;</text>
+<text x="38" y="23" font-size="12" fill="#1b1b1b">mcp-pacemaker</text>
+<path d="M404 14L412 22M412 14L404 22" stroke="#5f5f5f" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="27" cy="64" r="6" fill="#c42b1c"/>
+<text x="42" y="69.5" font-size="16" font-weight="600" fill="#1b1b1b">Port in use</text>
+<text x="20" y="98" font-size="13" fill="#3d3d3d">Port 8792 is in use by another program:</text>
+<text x="20" y="119" font-size="13" fill="#3d3d3d">server.exe (PID 41236).</text>
+<text x="20" y="140" font-size="13" fill="#3d3d3d">mcp-pacemaker checks again every 5 minutes.</text>
+<rect x="20" y="198" width="94" height="32" rx="4" fill="#005fb8" stroke="#005fb8"/>
+<text x="67" y="219" text-anchor="middle" font-size="13" fill="#ffffff">Try again</text>
+<rect x="122" y="198" width="87" height="32" rx="4" fill="#fbfbfb" stroke="#cbcbcb"/>
+<text x="165.5" y="219" text-anchor="middle" font-size="13" fill="#1b1b1b">Open log</text>
+<rect x="0.5" y="0.5" width="429" height="249" rx="8" fill="none" stroke="#d0d0d0"/>
+</g>
+<g transform="translate(24 628)">
+<rect width="430" height="250" rx="8" fill="#ffffff" filter="url(#shadow)"/>
+<path d="M0 8a8 8 0 0 1 8-8h414a8 8 0 0 1 8 8v28h-430z" fill="#f3f3f3"/>
+<text x="22" y="18" font-size="15" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji, sans-serif">&#x1FAC0;</text>
+<text x="38" y="23" font-size="12" fill="#1b1b1b">mcp-pacemaker</text>
+<path d="M404 14L412 22M412 14L404 22" stroke="#5f5f5f" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="27" cy="64" r="6" fill="#6e6e6e"/>
+<text x="42" y="69.5" font-size="16" font-weight="600" fill="#1b1b1b">Stopped</text>
+<text x="20" y="98" font-size="13" fill="#3d3d3d">You stopped it with mcp-pacemaker stop at 14:02.</text>
+<text x="20" y="119" font-size="13" fill="#3d3d3d">It stays stopped until you start it.</text>
+<rect x="20" y="198" width="66" height="32" rx="4" fill="#005fb8" stroke="#005fb8"/>
+<text x="53" y="219" text-anchor="middle" font-size="13" fill="#ffffff">Start</text>
+<rect x="94" y="198" width="87" height="32" rx="4" fill="#fbfbfb" stroke="#cbcbcb"/>
+<text x="137.5" y="219" text-anchor="middle" font-size="13" fill="#1b1b1b">Open log</text>
+<rect x="0.5" y="0.5" width="429" height="249" rx="8" fill="none" stroke="#d0d0d0"/>
+</g>
+<g transform="translate(478 628)">
+<rect width="430" height="250" rx="8" fill="#ffffff" filter="url(#shadow)"/>
+<path d="M0 8a8 8 0 0 1 8-8h414a8 8 0 0 1 8 8v28h-430z" fill="#f3f3f3"/>
+<text x="22" y="18" font-size="15" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji, sans-serif">&#x1FAC0;</text>
+<text x="38" y="23" font-size="12" fill="#1b1b1b">mcp-pacemaker</text>
+<path d="M404 14L412 22M412 14L404 22" stroke="#5f5f5f" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="27" cy="64" r="6" fill="#c42b1c"/>
+<text x="42" y="69.5" font-size="16" font-weight="600" fill="#1b1b1b">Held: an upgrade did not finish</text>
+<text x="20" y="98" font-size="13" fill="#3d3d3d">Recover it before you start it again. Run:</text>
+<rect x="20" y="107" width="390" height="48" rx="4" fill="#f3f3f3" stroke="#e0e0e0"/>
+<text x="29" y="126.5" font-size="11.5" font-family="Cascadia Mono, Consolas, Menlo, monospace" fill="#1b1b1b" xml:space="preserve">mcp-pacemaker upgrade --recover</text>
+<text x="29" y="143.5" font-size="11.5" font-family="Cascadia Mono, Consolas, Menlo, monospace" fill="#1b1b1b" xml:space="preserve">  --instance &lt;directory&gt; --yes</text>
+<rect x="20" y="198" width="115" height="32" rx="4" fill="#005fb8" stroke="#005fb8"/>
+<text x="77.5" y="219" text-anchor="middle" font-size="13" fill="#ffffff">Copy command</text>
+<rect x="143" y="198" width="87" height="32" rx="4" fill="#fbfbfb" stroke="#cbcbcb"/>
+<text x="186.5" y="219" text-anchor="middle" font-size="13" fill="#1b1b1b">Open log</text>
+<rect x="0.5" y="0.5" width="429" height="249" rx="8" fill="none" stroke="#d0d0d0"/>
+</g>
+</svg>
