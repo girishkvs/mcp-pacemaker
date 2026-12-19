@@ -1,8 +1,8 @@
 // Regression tests for the keep-warm pool (`sharing: "pool"`).
 //
-// Both cases were found on the live bridge: `ev2` was configured `sharing: pool, minWarm: 1` and
-// had been sitting at `warm: 0` for three hours, while `kusto` — same config — stayed full. The
-// difference was only that kusto is taken often, and every take triggers a refill. A pooled
+// Both cases were found on a live bridge: one server configured `sharing: pool, minWarm: 1` had
+// been sitting at `warm: 0` for three hours, while a second with the same config stayed full. The
+// difference was only that the second is taken often, and every take triggers a refill. A pooled
 // server that goes quiet drained to empty and stayed there, silently degrading to a cold spawn
 // per session, which is the exact thing pooling exists to prevent.
 //
