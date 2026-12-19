@@ -1177,8 +1177,9 @@ async function startAdmittedSession(name, initializeParams, forcedSessionId, sti
 // only grew on boot, on take, on recycle and on reload. So a pooled server silently degraded to
 // cold-start-every-session, which is the exact failure pooling exists to prevent, and it looked
 // like nothing was wrong because an empty pool is indistinguishable from one that has simply not
-// been asked for anything yet. Seen on ev2: warm sat at 0 for three hours while kusto stayed full
-// purely because kusto is taken often enough that every take triggered a refill.
+// been asked for anything yet. Seen with two pooled servers: one sat at warm 0 for three hours
+// while the other stayed full, only because it is taken often enough that every take triggered
+// a refill.
 //
 // Refilling on an unattended exit needs a brake, or a child that dies instantly becomes a spawn
 // loop. Children that die quickly back off exponentially; one that lived a while refills at once.
