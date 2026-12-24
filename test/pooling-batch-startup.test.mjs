@@ -9,6 +9,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
 import { killBridge } from './helpers/kill-bridge.mjs';
+import { removeTree } from './helpers/remove-tree.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const port = 8880;
@@ -28,7 +29,7 @@ class Fixture {
             child.signalCode === null) killBridge(child);
         await exit;
       }
-      fs.rmSync(this.dir, { recursive: true, force: true });
+      await removeTree(this.dir);
     });
   }
 

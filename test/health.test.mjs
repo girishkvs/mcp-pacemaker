@@ -11,13 +11,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
 import { spawn } from 'node:child_process';
-import { writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { writeFileSync, mkdtempSync } from 'node:fs';
 import { once } from 'node:events';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import http from 'node:http';
 import { killBridge } from './helpers/kill-bridge.mjs';
+import { removeTree } from './helpers/remove-tree.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const BRIDGE = resolve(__dirname, '..', 'bin', 'mcp-bridge.mjs');
@@ -99,7 +100,7 @@ test('peer-defined errors using bridge numeric codes still prove the server answ
   t.after(async () => {
     killBridge(child);
     await exited;
-    rmSync(tmp, { recursive: true, force: true });
+    await removeTree(tmp);
   });
   const initialized = await req(port, 'POST', '/peer/mcp', { headers: rpc, body: initBody });
   const sid = initialized.headers['mcp-session-id'];

@@ -75,7 +75,9 @@ class TraceFixture {
         record.sequence < response.sequence;
     });
     assert.ok(outcome, 'The response must follow a deadline outcome from the same writer.');
-    assert.ok(outcome.remainingMs <= 0 && outcome.elapsedMs <= response.elapsedMs,
+    // Node timers run on a millisecond clock, so the expiry timer can fire a fraction early.
+    const elapsed = outcome.event === 'writer-expire' ? outcome.remainingMs < 1 : outcome.remainingMs <= 0;
+    assert.ok(elapsed && outcome.elapsedMs <= response.elapsedMs,
       'The writer deadline must have elapsed before its response.');
     return response;
   }
@@ -131,13 +133,22 @@ for (const event of ['writer-expire', 'writer-result']) {
   });
 }
 
+test('deadline trace accepts an expiry timer that fired less than a millisecond early', (t) => {
+  const fixture = new TraceFixture(t);
+  const records = fixture.deadlineRecords('writer-expire');
+  records[0].remainingMs = 0.099;
+  assert.equal(fixture.deadlineResponse(records), records[1]);
+  records[0].remainingMs = 1;
+  assert.throws(() => fixture.deadlineResponse(records));
+});
+
 for (const [name, change] of [
   ['unrelated failure', (record) => { record.code = 'IO_ERROR'; }],
   ['different operation', (record) => { record.operation = '00000000-0000-4000-8000-000000000000'; }],
   ['different process', (record) => { record.pid += 1; }],
   ['different thread', (record) => { record.thread += 1; }],
   ['outcome after response', (record) => { record.sequence += 2; }],
-  ['unexpired budget', (record) => { record.remainingMs = 1; }],
+  ['unexpired budget', (record) => { record.remainingMs = 0.099; }],
 ]) {
   test(`deadline trace rejects ${name}`, (t) => {
     const fixture = new TraceFixture(t);

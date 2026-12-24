@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +10,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import http from 'node:http';
 import net from 'node:net';
 import { killBridge } from './helpers/kill-bridge.mjs';
+import { removeTree } from './helpers/remove-tree.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 8873;
@@ -185,7 +186,7 @@ class BridgeRig {
         'recorded bridge PID to exit');
       await this.exited;
     }
-    rmSync(this.directory, { recursive: true, force: true });
+    await removeTree(this.directory);
   }
 
   exchange(method, path, options) {

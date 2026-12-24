@@ -3,12 +3,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { killBridge } from './helpers/kill-bridge.mjs';
+import { removeTree } from './helpers/remove-tree.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const base = 'http://127.0.0.1:8872';
@@ -32,7 +33,7 @@ test('queued cold starts reserve session capacity before waiting for the global 
   t.after(async () => {
     killBridge(child);
     await exited;
-    rmSync(dir, { recursive: true, force: true });
+    await removeTree(dir);
   });
   const snapshot = async () => fetch(`${base}/api/status`).then((response) => response.json());
   const initialize = (name) => fetch(`${base}/${name}/mcp`, {

@@ -11,6 +11,7 @@ import http from 'node:http';
 import workerThreads from 'node:worker_threads';
 import { syncBuiltinESMExports } from 'node:module';
 import { killBridge } from './kill-bridge.mjs';
+import { removeTree } from './remove-tree.mjs';
 import { PoolingCheckpoint, PoolingFixtureGuard, FIXTURE_DEADLOCK_MS } from './pooling-checkpoint.mjs';
 import { PoolingConfigWriter } from '../../bin/pooling-writer.mjs';
 import { PoolingFiles, recoverPoolingConfig } from '../../bin/pooling-files.mjs';
@@ -120,8 +121,11 @@ export class DeadlineFixture {
           events: events.filter((event) => !['operation-start',
             'journal-saved', 'last-preflight'].includes(event.event)),
         })}`);
-        fs.rmSync(this.directory, { recursive: true, force: true });
-        if (failures.length) throw new AggregateError(failures, 'Fixture completion or teardown failed');
+        await removeTree(this.directory).catch((error) => failures.push(error));
+        if (failures.length) {
+          throw new AggregateError(failures, ['Fixture completion or teardown failed',
+            ...failures.map((failure) => failure.message)].join('\n'));
+        }
       } finally {
         this.guard.dispose();
         this.clock?.restore();

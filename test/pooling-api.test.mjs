@@ -3,13 +3,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { killBridge } from './helpers/kill-bridge.mjs';
+import { removeTree } from './helpers/remove-tree.mjs';
 import { PoolingTraceFixture } from './helpers/pooling-trace-fixture.mjs';
 import './helpers/pooling-trace-checks.mjs';
 
@@ -37,7 +38,7 @@ class PoolingBridge {
       killBridge(this.child);
       await this.exited;
       this.trace.finish();
-      rmSync(this.dir, { recursive: true, force: true });
+      await removeTree(this.dir);
     });
   }
 
