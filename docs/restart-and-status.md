@@ -216,7 +216,7 @@ changes the PATH.
 
 ### Existing installs
 
-Upgrades from 2.1.0–2.1.2 run the old upgrade code, which never touches the task or the
+Upgrades from 2.1.0–2.1.3 run the old upgrade code, which never touches the task or the
 launcher. So the fixed version moves an install over the first time its supervisor starts,
 after the bridge is listening. It adds the keeper to the instance, updates the instance's copy
 of the launcher and registers the task again under the same name with the new action and

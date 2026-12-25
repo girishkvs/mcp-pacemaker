@@ -162,11 +162,12 @@ within that directory.
 | **B10** | `mcp-pacemaker logs` | 1.3.0 implementation: durable log reader, follow, filters and rotation handling. |
 | **B11** | Reap orphans from a previous instance | On Windows, force-killing the bridge (Task Manager, `Stop-Process -Force`, a hard reboot) terminates it without running its `SIGTERM` shutdown, so **children it spawned can survive indefinitely** — real servers have no self-destruct, and they hold their ports and credentials. Measured directly with a heartbeat file: after `taskkill /F` on the bridge, a directly-spawned server kept running (the `cmd.exe`-wrapped one did not). The test suite hit the same thing and leaked 24 processes per run until teardown was changed to kill the tree. A Job Object with `KILL_ON_JOB_CLOSE` is the proper fix but needs native code; the pure-Node alternative is to record child pids alongside `sessions.json` and, on startup, kill any that survived — guarded by a command-line match, since Windows reuses pids. |
 | **B14** | Zero-downtime restart (socket handoff) | See below. The one remaining reason a bridge restart is visible to a user. |
-| **B22** | Upgrading a busy Windows bridge | On Windows, an upgrade from 2.1.0–2.1.2 fails when the old bridge takes more than 10 seconds to end its server processes (11 sessions plus 8 warm processes were enough on the maintainer's machine), and the bridge then stays unavailable until `upgrade --recover`. See [B22–B24](#b22b24--upgrading-a-busy-bridge). |
+| **B22** | Upgrading a busy Windows bridge | On Windows, an upgrade from 2.1.0–2.1.3 fails when the old bridge takes more than 10 seconds to end its server processes (11 sessions plus 8 warm processes were enough on the maintainer's machine), and the bridge then stays unavailable until `upgrade --recover`. See [B22–B24](#b22b24--upgrading-a-busy-bridge). |
 | **B23** | Upgrading after a pooling change | After any pooling change, applied or cancelled, every upgrade and `--plan` refuses with "Unresolved configuration transaction blocks upgrade". See [B22–B24](#b22b24--upgrading-a-busy-bridge). |
 | **B24** | Clearer responses during an upgrade | During an upgrade, the dashboard and every MCP endpoint get a bare 503 text line, so opening or reloading the dashboard shows only "Managed upgrade in progress; retry after the restart." and the page does not reload itself when the bridge is back. See [B22–B24](#b22b24--upgrading-a-busy-bridge). |
 | **B25** | Signed record per tool call | Opt-in: emit one signed record for each `tools/call` that passes through the bridge (host, server, tool, request and response digests, timing, outcome), so a third party can verify which tool calls an agent made across hosts. Today the bridge logs session events and errors, not each call. Adds a signing key to a 24/7 daemon — needs a threat-model review first. |
 | **B26** | Status and restart when the bridge is down | On Windows, if the launcher, supervisor and bridge all end, for example after `taskkill /f /t /im node.exe`, nothing starts them again until the next logon or unlock, and users have no easy way to see why the bridge is down or to restart it. Design: [restart and status](restart-and-status.md). See [B26](#b26--status-and-restart-when-the-bridge-is-down). |
+| **B27** | Rolling back a failed 1.3 upgrade | On Windows, when an upgrade from 1.3 fails after the old bridge has stopped, the rollback can refuse because Windows has given an old process ID to a process of another account. `upgrade --recover` then refuses too, and the bridge stays down. See [B27](#b27--rolling-back-a-failed-13-upgrade). |
 
 ### B14 — zero-downtime restart via socket handoff
 
@@ -214,7 +215,7 @@ needed, and every pre-restart session id still served afterwards.
 
 ### B22–B24 — upgrading a busy bridge
 
-**Known limitation when upgrading from 2.1.0–2.1.2.** An upgrade makes the bridge turn new
+**Known limitation when upgrading from 2.1.0–2.1.3.** An upgrade makes the bridge turn new
 requests away, then asks the running version's supervisor to stop it, and the supervisor waits
 10 seconds for it to exit. On Windows the bridge ends each of its server processes with its own
 `taskkill /T /F` and waits for each one: one per session of a local (stdio) server that is not
@@ -246,7 +247,7 @@ fails too. A dropped stream also makes a 2.1.0 bridge refuse `--plan` and the up
 [the 2.1.0 steps](upgrades.md#what-an-upgrade-keeps-and-what-it-ends): close your clients,
 restart Pacemaker and upgrade before reconnecting them; then only warm processes count.
 
-**How to upgrade from 2.1.0–2.1.2 safely.**
+**How to upgrade from 2.1.0–2.1.3 safely.**
 
 1. Close the editors and agent CLIs that use the bridge. Leave any you keep open idle until the
    upgrade is done; from 2.1.0, close all of them.
@@ -317,9 +318,9 @@ still be in progress.
   reloads itself when the bridge is back. Answer API requests with a JSON error and MCP
   requests with a JSON-RPC error, and keep the `Retry-After` header the 503 already sends.
 
-Ship B22–B24 in the next release. Upgrades from 2.1.0–2.1.2 still run the old stop, so the
-steps above belong in that release's notes. B14 would hide the restart from clients, but the
-old bridge would still have to end its server processes, so it does not replace B22.
+Ship B22–B24 in a release after 2.1.3. Upgrades from 2.1.0–2.1.3 still run the old stop, so the
+steps above belong in each release's notes until then. B14 would hide the restart from clients,
+but the old bridge would still have to end its server processes, so it does not replace B22.
 
 ### B26 — status and restart when the bridge is down
 
@@ -367,6 +368,30 @@ In short:
 
 B14 would not help here: a killed bridge has no socket to hand over, so clients that do not
 reconnect still need an MCP reload.
+
+### B27 — rolling back a failed 1.3 upgrade
+
+**What happens.** When an upgrade from 1.3 fails after the old bridge has stopped, the upgrader
+stops the new version and checks that the old processes are gone before it restores 1.3. On
+Windows it opens each old process ID to check. If Windows has since given that ID to a process
+the user cannot open, such as one of another account, the check cannot confirm that the old
+process is gone, and the rollback refuses. By then the upgrade has recorded that the rollback
+started, and `upgrade --recover` refuses from that point on, even after the other process ends.
+The bridge stays down and needs a manual repair.
+
+The upgrade makes the same check just before it starts the new version, so a reused process ID
+is enough on its own to cause this. It should still be rare. It was found in tests.
+
+If it happens, keep the instance directory and the `legacy-upgrade` folder next to
+`servers.json`. They hold the upgrade's journal and its backups of the 1.3 scheduled task, CLI
+and configuration.
+
+**Planned fix, in a release after 2.1.3.**
+
+- When a process cannot be opened, read its creation time from the system process list, as the
+  upgrade already does for child processes. A process created later is not the old one.
+- Check that the old processes are gone before recording that the rollback started, so
+  `upgrade --recover` can try again.
 
 ## Shipped
 | # | Item | Where |

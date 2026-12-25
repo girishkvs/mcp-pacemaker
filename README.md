@@ -14,7 +14,7 @@ mcp-pacemaker init             # imports your servers, asks before rewiring any 
 [Release notes](https://github.com/girishkvs/mcp-pacemaker/releases) ·
 [Demo and design write-up](https://girishkonda.com/projects/mcp-pacemaker/)
 
-> This README describes **2.1.2**.
+> This README describes **2.1.3**.
 > See the [release changes](CHANGELOG.md).
 
 ## What it does
@@ -41,17 +41,17 @@ exits (every one-shot CLI run), **those servers die**.
 
 ## Quick start
 
-Install **mcp-pacemaker 2.1.2** from npm. Use a maintained **Node.js 22 or 24**
+Install **mcp-pacemaker 2.1.3** from npm. Use a maintained **Node.js 22 or 24**
 release; Windows also needs PowerShell 7 and Windows Script Host.
 See [installation requirements](docs/install.md) before setup.
 
 ```bash
-npm view mcp-pacemaker@2.1.2 version
-npm install -g mcp-pacemaker@2.1.2
+npm view mcp-pacemaker@2.1.3 version
+npm install -g mcp-pacemaker@2.1.3
 mcp-pacemaker --version
 ```
 
-The version check prints `2.1.2` without running setup.
+The version check prints `2.1.3` without running setup.
 
 > **Run it as an ordinary user.** From 2.1.0 the bridge, supervisor and default upgrades
 > refuse a privileged caller *at startup* — a non-administrator terminal on Windows and a

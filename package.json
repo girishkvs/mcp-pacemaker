@@ -1,6 +1,6 @@
 {
   "name": "mcp-pacemaker",
-  "version": "2.1.2",
+  "version": "2.1.3",
   "description": "Keeps your MCP servers alive across editor restarts, reboots, and token expiry — pluggable auth, cross-platform auto-start, one-command setup. Zero-dependency bridge; a small CLI for setup.",
   "type": "module",
   "bin": {
