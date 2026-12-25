@@ -193,6 +193,27 @@ loopback.
 **Topologies:** wire every host to one shared bridge (default), or give each host its own bridge
 (`install --client X --port N`) — or any mix. `status`/`doctor` report all bridges + wired hosts.
 
+## Agent plugin
+
+This repository is also a plugin for Claude Code and GitHub Copilot CLI. Its one skill tells the
+agent which `mcp-pacemaker` commands only read state, how to look into failing MCP tools, and to
+ask before any command that changes your setup. It adds no MCP server and is not part of the npm
+package.
+
+Claude Code, in a session:
+
+```text
+/plugin marketplace add girishkvs/mcp-pacemaker
+/plugin install mcp-pacemaker@mcp-pacemaker
+```
+
+GitHub Copilot CLI:
+
+```bash
+copilot plugin marketplace add girishkvs/mcp-pacemaker
+copilot plugin install mcp-pacemaker@mcp-pacemaker
+```
+
 ## Upgrades
 
 > Package installation alone does not upgrade a running backend. Use explicit `upgrade --to`

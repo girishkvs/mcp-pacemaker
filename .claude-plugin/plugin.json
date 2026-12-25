@@ -1,0 +1,13 @@
+{
+  "name": "mcp-pacemaker",
+  "version": "2.1.2",
+  "description": "Agent skill for MCP Pacemaker: check, diagnose and operate the local bridge that keeps your MCP servers running outside the editor or CLI.",
+  "author": {
+    "name": "Girish Konda",
+    "url": "https://github.com/girishkvs"
+  },
+  "homepage": "https://github.com/girishkvs/mcp-pacemaker",
+  "repository": "https://github.com/girishkvs/mcp-pacemaker",
+  "license": "MIT",
+  "keywords": ["mcp", "model-context-protocol", "bridge", "supervisor", "keep-alive"]
+}
