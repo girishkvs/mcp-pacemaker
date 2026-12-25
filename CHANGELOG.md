@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.3] - 2026-12-25
+
+Upgrades to and from 2.1.3 still have three known problems. On Windows the stop can fail on a
+busy bridge (B22), after any pooling change every upgrade refuses (B23), and the rollback of a
+failed upgrade from 1.3 can get stuck
+([B27](https://github.com/girishkvs/mcp-pacemaker/blob/v2.1.3/docs/roadmap.md#b27--rolling-back-a-failed-13-upgrade)).
+Before you upgrade, follow the [safe upgrade steps](https://github.com/girishkvs/mcp-pacemaker/blob/v2.1.3/docs/roadmap.md#b22b24--upgrading-a-busy-bridge).
+
 ### Added
 
 - An agent plugin for Claude Code and GitHub Copilot CLI. It bundles one skill,
@@ -51,6 +59,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   The verifier now expects that budget for the pinned 1.3.1 source only.
 
 ## [2.1.2] - 2026-10-26
+
+Published to npm on 2026-10-28.
 
 ### Fixed
 
@@ -726,7 +736,8 @@ one is a trap for anyone building something similar.
 - Do not report a teardown the bridge initiated as a crash. `taskkill /F` exits non-zero, so
   every recycle, idle reap and session close was recorded as a failure, burying real ones.
 
-[Unreleased]: https://github.com/girishkvs/mcp-pacemaker/compare/v2.1.2...HEAD
+[Unreleased]: https://github.com/girishkvs/mcp-pacemaker/compare/v2.1.3...HEAD
+[2.1.3]: https://github.com/girishkvs/mcp-pacemaker/releases/tag/v2.1.3
 [2.1.2]: https://github.com/girishkvs/mcp-pacemaker/releases/tag/v2.1.2
 [2.1.1]: https://github.com/girishkvs/mcp-pacemaker/releases/tag/v2.1.1
 [2.1.0]: https://github.com/girishkvs/mcp-pacemaker/releases/tag/v2.1.0

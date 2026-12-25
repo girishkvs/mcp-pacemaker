@@ -1,6 +1,6 @@
 {
   "name": "mcp-pacemaker",
-  "version": "2.1.2",
+  "version": "2.1.3",
   "description": "Agent skill for MCP Pacemaker: check, diagnose and operate the local bridge that keeps your MCP servers running outside the editor or CLI.",
   "author": {
     "name": "Girish Konda",
