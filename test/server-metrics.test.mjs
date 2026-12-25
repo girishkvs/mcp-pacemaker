@@ -11,6 +11,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { ServerMetrics } from '../bin/server-metrics.mjs';
 import { killBridge } from './helpers/kill-bridge.mjs';
+import { removeTree } from './helpers/remove-tree.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const port = 8870;
@@ -53,7 +54,7 @@ function registerCleanup(t, child, directory) {
   t.after(async () => {
     killBridge(child);
     await closed;
-    rmSync(directory, { recursive: true, force: true, maxRetries: 100, retryDelay: 100 });
+    await removeTree(directory);
   });
 }
 

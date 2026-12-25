@@ -6,6 +6,7 @@ import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { killBridge } from '../helpers/kill-bridge.mjs';
+import { retryLocked } from '../helpers/remove-tree.mjs';
 import { ROOT, isolatedEnvironment, ownedDirectory, removeOwnedDirectory } from '../../tools/compatibility/fixtures.mjs';
 import { releaseRole } from '../../tools/npm-publication/local-regression.mjs';
 
@@ -212,7 +213,7 @@ export class CompatibilityBridge {
     } finally {
       try {
         await this.stop();
-        removeOwnedDirectory(this.owned);
+        await retryLocked(this.owned.dir, () => removeOwnedDirectory(this.owned));
       } catch (error) {
         if (!failed) throw error;
         t.diagnostic(`Cleanup also failed: ${error.stack}`);

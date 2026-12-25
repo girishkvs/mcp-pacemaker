@@ -9,6 +9,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { killBridge } from './helpers/kill-bridge.mjs';
+import { removeTree } from './helpers/remove-tree.mjs';
 import { PoolingTraceFixture } from './helpers/pooling-trace-fixture.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -42,7 +43,7 @@ class BatchBridge {
       killBridge(this.child);
       await this.exited;
       this.trace.finish();
-      rmSync(this.dir, { recursive: true, force: true });
+      await removeTree(this.dir);
     });
   }
 

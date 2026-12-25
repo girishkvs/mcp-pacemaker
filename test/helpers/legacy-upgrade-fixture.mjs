@@ -305,7 +305,10 @@ export class LegacyUpgradeFixture {
       }
       const api = await import('../../bin/windows-legacy-process.mjs');
       const old = this.initialProcesses ? await api.verifyLegacyProcessesGone(this.initialProcesses) : null;
-      if (old) assert.equal(old.legacyRootStopVerified, true);
+      if (old) {
+        assert.equal(old.legacyRootStopVerified, true,
+          `Legacy roots not verified stopped: ${JSON.stringify(old)}`);
+      }
       if (!errors.length) {
         try { rmSync(this.directory, { recursive: true }); }
         catch (error) { errors.push(error); }
@@ -321,7 +324,9 @@ export class LegacyUpgradeFixture {
       }
     } catch (error) { errors.push(error); }
     if (errors.length) {
-      throw new AggregateError(errors, `Owned legacy fixture retained at ${this.directory}\n${this.log}`);
+      // The TAP reporter drops nested errors, so put their messages in this one.
+      throw new AggregateError(errors, [`Owned legacy fixture retained at ${this.directory}`,
+        ...errors.map(error => error.message), this.log].join('\n'));
     }
   }
 }
